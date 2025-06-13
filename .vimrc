@@ -622,7 +622,7 @@ let g:easy_replace_launch_key           = "<leader>r"
 let g:easy_replace_launch_in_visual_key = "<leader>r"
 
 " largefile
-let g:LargeFile = 1
+" let g:LargeFile = 1
 
 " AuthorInfo
 let g:vimrc_author='Bruce Wang'
