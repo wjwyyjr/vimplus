@@ -107,7 +107,7 @@ if has("gui_running")
         " set guifont=Hack\ Nerd\ Font\ 10
         " set guifont=Agave\ Nerd\ Font\ Mono\ Regular\ 13
         " set guifont=AnonymicePro\ Nerd\ Font\ Mono\ 13
-        set guifont=RecMonoSmCasual\ Nerd\ Font\ Mono\ 12
+        set guifont=RecMonoSmCasual\ Nerd\ Font\ Mono\ 11
     endif
     set guioptions-=m           " 隐藏菜单栏
     set guioptions-=T           " 隐藏工具栏
@@ -251,7 +251,8 @@ nnoremap <leader><leader>p "+p
 autocmd BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | execute "normal! g'\"" | endif
 
 " 主题设置
-set background=dark
+" set background=dark
+set background=light
 " let g:onedark_termcolors = 256
 " colorscheme onedark
 " colorscheme gruvbox
@@ -591,13 +592,15 @@ let g:atv_snippet_author        = 'Bruce Wang'
 let g:atv_snippet_email         = 'wjwyyjr@gmail.com'
 let g:atv_snippet_website       = ''
 let g:atv_autoinst_add_dir      = 1                        " add instance file location
+let g:atv_autoinst_incl_ifdef   = 1
+let g:atv_autoinst_95_support   = 1
 let g:atv_autopara_only_port    = 1                        " get parameter related to port
 let g:atv_autodef_mv            = 1
-" let g:atv_crossdir_mode         = 1                        " 0:normal 1:filelist 2:tags
+let g:atv_crossdir_mode         = 0                        " 0:normal 1:filelist 2:tags
 let g:atv_crossdir_flist_browse = 0                        " find the filelist
 let g:atv_crossdir_flist_file   = '../filelist/filelist.f'
 let g:atv_rtl_recursive         = 1                        " RtlTree recursive
-let g:atv_autodef_mv = 1
+let g:atv_autodef_mv            = 1
 
 nnoremap <leader>ii  :call g:AutoInst(0)<esc>
 nnoremap <leader>ip  :call g:AutoPara(0)<esc>
