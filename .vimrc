@@ -197,9 +197,11 @@ Plug 'iamcco/mathjax-support-for-mkdp'                " Markdown 预览的 MathJ
 Plug 'iamcco/markdown-preview.nvim', { 'do': { -> mkdp#util#install() }, 'for': ['markdown', 'vim-plug']}  " Markdown 浏览器实时预览
 Plug 'sainnhe/everforest'                             " 护眼森林绿系配色主题（当前默认）
 Plug 'sheerun/vim-polyglot'                           " 综合多语言语法支持合集
-Plug 'dense-analysis/ale'                             " 异步代码检查与诊断引擎（支持 Verilator 等）
+Plug 'dense-analysis/ale'                             " 异步代码检查与诊断引擎（支持 Verilator / Verible LSP）
 Plug 'Vim-Geek/largefile.vim'                         " 超大文件自动降级耗时特性防止卡死
 Plug 'kingmilian/AuthorInfo'                          " 一键生成与更新源码文件头作者及版权注释
+Plug 'andymass/vim-matchup'                           " 增强版代码块匹配高亮与跳转（替代内置 matchit）
+Plug 'junegunn/vim-easy-align'                        " 多列代码/端口/注释交互式快速对齐工具
 
 " 个人定制配置仓库
 Plug 'wjwyyjr/wj-vim-settings'                        " 个人自定义函数、分割线与 Verilog 格式化配置
@@ -211,8 +213,9 @@ endif
 
 call plug#end()
 
-" 加载 Vim 内置 matchit 插件（支持 % 在 begin/end、module/endmodule 等关键字间成对跳转）
-runtime macros/matchit.vim
+" vim-matchup 配置（支持 % 跳转 begin/end、module/endmodule 并高亮匹配块，替代 matchit.vim）
+let g:matchup_matchparen_offscreen = {'method': 'popup'}  " 匹配块超出屏幕时通过浮窗预览首行上下文
+let g:matchup_matchparen_deferred  = 1                    " 延迟高亮匹配关键字，保证大文件移动流畅
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " 基础快捷键与配置管理
@@ -444,12 +447,13 @@ nmap <leader>w <Plug>(easymotion-overwin-w)
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " LeaderF 模糊搜索配置
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-let g:Lf_ShortcutF            = "<tab>"         " 绑定 <Tab> 快速启动文件名模糊搜索
-let g:Lf_WorkingDirectoryMode = 'AF'            " 优先依据项目根目录标识确定搜索根路径
-let g:Lf_WindowHeight         = 0.30            " 搜索弹窗高度占当前窗口比例（30%）
-let g:Lf_UseCache             = 0               " 关闭文件列表缓存，确保实时反映目录新增/删除文件
-let g:Lf_ShowRelativePath     = 0               " 列表中仅显示文件名或精简路径（不显示完整相对路径）
-let g:Lf_HideHelp             = 1               " 默认隐藏 LeaderF 窗口顶部帮助提示文字
+let g:Lf_ShortcutF            = "<tab>"                        " 绑定 <Tab> 快速启动文件名模糊搜索
+let g:Lf_Ctags                = expand('~/.local/bin/ctags')   " 使用支持 SystemVerilog 的 Universal Ctags
+let g:Lf_WorkingDirectoryMode = 'AF'                           " 优先依据项目根目录标识确定搜索根路径
+let g:Lf_WindowHeight         = 0.30                           " 搜索弹窗高度占当前窗口比例（30%）
+let g:Lf_UseCache             = 0                              " 关闭文件列表缓存，确保实时反映目录新增/删除文件
+let g:Lf_ShowRelativePath     = 0                              " 列表中仅显示文件名或精简路径（不显示完整相对路径）
+let g:Lf_HideHelp             = 1                              " 默认隐藏 LeaderF 窗口顶部帮助提示文字
 " let g:Lf_PreviewResult      = {'Function':0, 'Colorscheme':1}
 
 " 识别项目工程根目录的标记文件或目录（包含 IC 设计常用的 rtl / scr）
@@ -520,6 +524,10 @@ vnoremap <leader>_       :Tab /-/l1c0<CR>
 vnoremap <leader>''      :Tab /'$/l1c0<CR>
 vnoremap <leader><space> :Tab spaces<CR>
 
+" vim-easy-align：可视/普通模式下按 ga 快速多列对齐（如 Verilog 端口与注释列）
+xmap ga <Plug>(EasyAlign)
+nmap ga <Plug>(EasyAlign)
+
 " vim-smooth-scroll：平滑半页/整页上下滚动
 noremap <silent> <c-u> :call smooth_scroll#up(&scroll, 0, 2)<CR>
 noremap <silent> <c-d> :call smooth_scroll#down(&scroll, 0, 2)<CR>
@@ -538,30 +546,33 @@ nnoremap <leader>gd :Git diff % <CR>
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " ALE 异步语法检查配置（替代同步阻塞的 syntastic）
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" 为 Verilog / SystemVerilog 指定异步检查器为 Verilator
+" 为 Verilog / SystemVerilog 同时启用 Verilator（综合语义检查）与 Verible LSP（规范Lint与跳转补全）
 let g:ale_linters = {
-\   'verilog': ['verilator'],
-\   'systemverilog': ['verilator'],
+\   'verilog': ['verilator', 'verible_ls'],
+\   'systemverilog': ['verilator', 'verible_ls'],
 \ }
 
-let g:ale_verilog_verilator_options       = '-I/home/wj/IC_Design --lint-only -Wall'  " Verilog Lint 编译参数
-let g:ale_systemverilog_verilator_options = '-I/home/wj/IC_Design --lint-only -Wall'  " SystemVerilog Lint 参数
-let g:ale_sign_error                      = ''                                      " 左侧错误图标
-let g:ale_sign_warning                    = ''                                      " 左侧警告图标
-let g:airline#extensions#ale#enabled      = 1                                        " 在 Airline 状态栏统计错误/警告数
-let g:ale_echo_msg_error_str              = 'E'                                      " 底部报错消息错误前缀
-let g:ale_echo_msg_warning_str            = 'W'                                      " 底部报错消息警告前缀
-let g:ale_echo_msg_format                 = '[%linter%] %s [%severity%]'             " 底部诊断信息展示格式
-let g:ale_lint_on_text_changed            = 'normal'                                 " 仅在普通模式修改文本后异步触发检查
-let g:ale_lint_on_insert_leave            = 1                                        " 退出插入模式时触发检查
-let g:ale_lint_on_enter                   = 1                                        " 打开或进入文件缓冲区时触发检查
-let g:ale_lint_on_save                    = 1                                        " 保存文件时触发检查
+let g:ale_verilog_verilator_options       = '-I/home/wj/IC_Design --lint-only -Wall'     " 默认 Verilator 参数（动态工程由 ftplugin 覆盖）
+let g:ale_verilog_verible_ls_executable   = expand('~/.local/bin/verible-verilog-ls')    " Verible LSP 可执行文件路径
+let g:ale_sign_error                      = ''                                          " 左侧错误图标
+let g:ale_sign_warning                    = ''                                          " 左侧警告图标
+let g:airline#extensions#ale#enabled      = 1                                            " 在 Airline 状态栏统计错误/警告数
+let g:ale_echo_msg_error_str              = 'E'                                          " 底部报错消息错误前缀
+let g:ale_echo_msg_warning_str            = 'W'                                          " 底部报错消息警告前缀
+let g:ale_echo_msg_format                 = '[%linter%] %s [%severity%]'                 " 底部诊断信息展示格式
+let g:ale_lint_on_text_changed            = 'normal'                                     " 仅在普通模式修改文本后异步触发检查
+let g:ale_lint_on_insert_leave            = 1                                            " 退出插入模式时触发检查
+let g:ale_lint_on_enter                   = 1                                            " 打开或进入文件缓冲区时触发检查
+let g:ale_lint_on_save                    = 1                                            " 保存文件时触发检查
 
-" ALE 手动检查、重置与错误上下跳转快捷键
+" ALE 手动检查、重置、错误上下跳转与 LSP 导航快捷键（,jd 跳定义 / ,jr 找引用 / ,K 悬停信息）
 nnoremap <leader>ck :ALELint<CR>
 nnoremap <leader>cq :ALEReset<CR>
 nnoremap <A-]>      :ALENextWrap<CR>
 nnoremap <A-[>      :ALEPreviousWrap<CR>
+nnoremap <leader>jd :ALEGoToDefinition<CR>
+nnoremap <leader>jr :ALEFindReferences<CR>
+nnoremap <leader>K  :ALEHover<CR>
 
 highlight ALEErrorSign   guifg=red              " 设置 ALE 错误标记文字前景色为红色
 highlight ALEWarningSign guifg=yellow           " 设置 ALE 警告标记文字前景色为黄色
@@ -627,6 +638,9 @@ let g:atv_crossdir_mode         = 0                          " 跨目录模块�
 let g:atv_crossdir_flist_browse = 0                          " 是否自动浏览定位 filelist 文件
 let g:atv_crossdir_flist_file   = '../filelist/filelist.f'   " 指定默认 filelist.f 路径
 let g:atv_rtl_recursive         = 1                          " RtlTree 递归展开全部模块层次结构
+
+" verilog_systemverilog 按需语法折叠（默认保持展开，按 zM 折叠例化/函数/任务/宏，按 za 局部切换）
+let g:verilog_syntax_fold_lst   = "instance,function,task,define"
 
 " Automatic-Verilog 自动化快捷键（例化/参数/参数值/reg/wire/声明/RTL树）
 nnoremap <leader>ii  :call g:AutoInst(0)<esc>
