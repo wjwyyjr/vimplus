@@ -251,8 +251,8 @@ nnoremap <leader><leader>p "+p
 autocmd BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | execute "normal! g'\"" | endif
 
 " 主题设置
-" set background=dark
-set background=light
+set background=dark
+" set background=light
 " let g:onedark_termcolors = 256
 " colorscheme onedark
 " colorscheme gruvbox
@@ -535,7 +535,7 @@ let g:ale_echo_msg_warning_str = 'W'
 let g:ale_echo_msg_format = '[%linter%] %s [%severity%]'
 
 " bufexplorer
-nnoremap <silent> <F8> :ToggleBufExplorer<CR>
+nnoremap <silent> <leader>b :ToggleBufExplorer<CR>
 " nnoremap <silent> <leader>q :ToggleBufExplorer<CR>
 
 " asyncrun
@@ -646,7 +646,7 @@ nnoremap <F2> gg=G<C-o><C-o>
 
 vnoremap // y/<c-r>"<cr>
 
-nnoremap <leader>im  :call common_func#InsertDivider()<CR>
+nnoremap <leader>ic  :call common_func#InsertDivider()<CR>
 
 au BufEnter,BufRead *.lib setlocal ft=
 
