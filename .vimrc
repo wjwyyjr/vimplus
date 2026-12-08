@@ -143,7 +143,7 @@ let g:polyglot_disabled = ['v', 'vlang', 'verilog', 'systemverilog', 'c', 'cpp',
 call plug#begin('~/.vim/plugged')
 
 " Vimplus 基础核心插件
-Plug 'chxuan/cpp-mode'                                " C/C++ 辅助增强（函数跳转、头源文件切换等）
+Plug 'chxuan/cpp-mode', {'for': 'cpp'}                " C/C++ 辅助增强（函数跳转、头源文件切换等）
 Plug 'chxuan/vim-edit'                                " 增强整行复制/删除/修改快捷命令
 Plug 'chxuan/change-colorscheme'                      " 快捷键循环/随机切换配色主题
 Plug 'rafi/awesome-vim-colorschemes'                  " 精选 Vim 配色方案集合
