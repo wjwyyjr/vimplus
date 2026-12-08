@@ -40,8 +40,12 @@ set ttimeoutlen=20              " 设置键码超时时间（ms），兼顾 <ESC
 set virtualedit=block,onemore   " 块选择及普通模式下允许光标移至行尾字符之后
 " set signcolumn=yes            " 始终显示左侧符号标记列（避免界面跳动）
 " set cursorcolumn              " 高亮显示光标所在当前列
-set termguicolors               " 开启真彩色（24-bit True Color）支持
+if has("termguicolors")
+    set termguicolors               " 开启真彩色（24-bit True Color）支持
+endif
 set autochdir                   " 自动将当前工作目录切换至正在编辑的文件所在目录
+set splitright                  " 垂直分屏时新窗口放在右侧
+set formatoptions-=c formatoptions-=r formatoptions-=o"上一行是注释时,回车后下—行不再自动加注释
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " 代码缩进和排版
@@ -60,6 +64,7 @@ set nowrap                      " 禁止超长行自动折行显示
 set backspace=indent,eol,start  " 允许在插入模式下用退格键删除缩进、换行符及起始前内容
 set sidescroll=10               " 水平滚屏时每次横向移动 10 个字符
 set nofoldenable                " 打开文件时默认禁用代码折叠
+set scrolloff=5                 " 光标距窗口上/下边缘不足5行时自动滚动
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " 代码补全
@@ -84,6 +89,9 @@ set noswapfile                  " 禁止生成 .swp 交换临时文件
 set autoread                    " 文件在 Vim 外部被修改时自动重新载入
 set autowrite                   " 切换缓冲区或执行外部命令时自动保存修改
 set confirm                     " 退出未保存或操作只读文件时弹出确认提示
+set undofile                    " 久化撤销历史到文件(跨会话可undo)，比不备份更稳
+set undodir=~/.vim/undodir      " 撤销历史存放目录
+set nowritebackup               " 写文件前不生成备份(结合nobackup即完全不产生备份文件)
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " 编码与语言设置
@@ -151,12 +159,12 @@ Plug 'chxuan/prepare-code'                            " 新建源码文件时自
 Plug 'chxuan/vim-buffer'                              " 缓冲区快速切换与关闭增强
 Plug 'chxuan/vimplus-startify'                        " Vim 启动欢迎页与最近文件列表
 Plug 'ervandew/supertab'                              " 使用 <Tab> 键触发补全（配合 UltiSnips 与 YCM）
-Plug 'Valloric/YouCompleteMe'                         " 语义级代码自动补全、跳转与诊断引擎
-Plug 'Yggdroot/LeaderF'                               " 异步模糊查找工具（文件/函数/Buffer/rg 全局搜索）
+Plug 'Valloric/YouCompleteMe'，{'on'：[]，'do'：'python3./install.py'} " 语义级代码自动补全、跳转与诊断引擎
+Plug 'Yggdroot/LeaderF'，{'do'：':LeaderfInstallCExtension'}                               " 异步模糊查找工具（文件/函数/Buffer/rg 全局搜索）
 Plug 'easymotion/vim-easymotion'                      " 屏幕内任意位置快速跳转定位
 Plug 'haya14busa/incsearch.vim'                       " 增强版增量实时搜索高亮提示
 Plug 'LunarWatcher/auto-pairs'                        " 括号、引号自动成对补全与智能回删
-Plug 'preservim/nerdtree'                             " 侧边栏项目文件目录树浏览器
+Plug 'preservim/nerdtree', {'on': 'NERDTreeToggle'}                             " 侧边栏项目文件目录树浏览器
 Plug 'tiagofumo/vim-nerdtree-syntax-highlight'        " 为 NERDTree 不同文件类型提供语法色彩区分
 Plug 'Xuyuanp/nerdtree-git-plugin'                    " 在 NERDTree 目录树中展示 Git 文件状态图标
 Plug 'godlygeek/tabular'                              " 代码按指定符号或空格垂直对齐插件
@@ -165,12 +173,12 @@ Plug 'tpope/vim-surround'                             " 快速增、删、改引
 Plug 'preservim/nerdcommenter'                        " 多语言快速批量注释与反注释
 Plug 'tpope/vim-repeat'                               " 让 `.` 重复命令完美支持各类插件操作
 Plug 'tpope/vim-endwise'                              " 自动补全代码块结束关键字（如 if/end 等）
-Plug 'octol/vim-cpp-enhanced-highlight'               " 增强 C++ 类、模板及标准库语法高亮
+Plug 'octol/vim-cpp-enhanced-highlight', {'for': 'cpp'}               " 增强 C++ 类、模板及标准库语法高亮
 Plug 'vim-airline/vim-airline'                        " 底部状态栏与顶部 Buffer 标签栏美化插件
 Plug 'vim-airline/vim-airline-themes'                 " Airline 状态栏配套主题合集
 Plug 'ryanoasis/vim-devicons'                         " 为目录树、状态栏及起始页提供 Nerd Font 图标
 Plug 'junegunn/vim-slash'                             " 搜索移动后自动清除高亮并闪烁提示当前位置
-Plug 'junegunn/gv.vim'                                " Vim 内置 Git 提交历史图形化查看器
+Plug 'junegunn/gv.vim', {'on': ['GV', 'GV!']}                                " Vim 内置 Git 提交历史图形化查看器
 Plug 'kana/vim-textobj-user'                          " 自定义文本对象基础依赖框架
 Plug 'kana/vim-textobj-indent'                        " 按缩进层级选择文本对象（vii / vai）
 Plug 'kana/vim-textobj-syntax'                        " 按语法高亮块选择文本对象
@@ -202,6 +210,7 @@ Plug 'Vim-Geek/largefile.vim'                         " 超大文件自动降级
 Plug 'kingmilian/AuthorInfo'                          " 一键生成与更新源码文件头作者及版权注释
 Plug 'andymass/vim-matchup'                           " 增强版代码块匹配高亮与跳转（替代内置 matchit）
 Plug 'junegunn/vim-easy-align'                        " 多列代码/端口/注释交互式快速对齐工具
+Plug 'szw/vim-maximizer' 
 
 " 个人定制配置仓库
 Plug 'wjwyyjr/wj-vim-settings'                        " 个人自定义函数、分割线与 Verilog 格式化配置
@@ -543,6 +552,9 @@ nnoremap <leader>gg :GV?<CR>
 nnoremap <leader>gs :Git<CR>
 nnoremap <leader>gd :Git diff % <CR>
 
+" vim-maximizer
+nnoremap <silent><leader>m :MaximizerToggle<CR> "最大化/还原当前分屏窗口
+
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " ALE 异步语法检查配置（替代同步阻塞的 syntastic）
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
@@ -629,6 +641,9 @@ let g:atv_snippet_device        = ''                         " 文件头默认�
 let g:atv_snippet_author        = 'Bruce Wang'               " 文件头作者署名
 let g:atv_snippet_email         = 'wjwyyjr@gmail.com'        " 文件头作者邮箱
 let g:atv_snippet_website       = ''                         " 文件头个人主页
+let g:atv_autoinst_incl_cmnt    = 0  "例化时是否包含注释
+let g:atv_autoinst_inst_new     = 0 " 例化生成时加new方式(0=旧式)
+let g:atv_autoinst_inst_del     = 0  " 例化生成时带删除标记
 let g:atv_autoinst_add_dir      = 1                          " 自动例化时附加模块所在路径注释
 let g:atv_autoinst_incl_ifdef   = 1                          " 自动例化时保留宏定义条件编译分支
 let g:atv_autoinst_95_support   = 1                          " 兼容 Verilog-1995 格式端口提取
