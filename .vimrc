@@ -41,11 +41,10 @@ set virtualedit=block,onemore   " 块选择及普通模式下允许光标移至�
 " set signcolumn=yes            " 始终显示左侧符号标记列（避免界面跳动）
 " set cursorcolumn              " 高亮显示光标所在当前列
 if has("termguicolors")
-    set termguicolors               " 开启真彩色（24-bit True Color）支持
+    set termguicolors           " 开启真彩色（24-bit True Color）支持
 endif
 set autochdir                   " 自动将当前工作目录切换至正在编辑的文件所在目录
 set splitright                  " 垂直分屏时新窗口放在右侧
-set formatoptions-=c formatoptions-=r formatoptions-=o"上一行是注释时,回车后下—行不再自动加注释
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " 代码缩进和排版
@@ -96,10 +95,10 @@ set nowritebackup               " 写文件前不生成备份(结合nobackup即�
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " 编码与语言设置
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-set langmenu=zh_CN.UTF-8                           " 设置 GUI 菜单栏语言为简体中文 UTF-8
-set helplang=cn                                    " 优先显示中文帮助文档（若已安装）
-set termencoding=utf-8                             " 设置终端输出使用的字符编码
-set encoding=utf8                                  " 设置 Vim 内部缓冲区统一使用 UTF-8 编码
+set langmenu=zh_CN.UTF-8                                 " 设置 GUI 菜单栏语言为简体中文 UTF-8
+set helplang=cn                                          " 优先显示中文帮助文档（若已安装）
+set termencoding=utf-8                                   " 设置终端输出使用的字符编码
+set encoding=utf8                                        " 设置 Vim 内部缓冲区统一使用 UTF-8 编码
 set fileencodings=utf8,ucs-bom,gbk,cp936,gb2312,gb18030  " 打开文件时按顺序自动探测编码格式
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
@@ -151,69 +150,70 @@ let g:polyglot_disabled = ['v', 'vlang', 'verilog', 'systemverilog', 'c', 'cpp',
 call plug#begin('~/.vim/plugged')
 
 " Vimplus 基础核心插件
-Plug 'chxuan/cpp-mode', {'for': 'cpp'}                " C/C++ 辅助增强（函数跳转、头源文件切换等）
-Plug 'chxuan/vim-edit'                                " 增强整行复制/删除/修改快捷命令
-Plug 'chxuan/change-colorscheme'                      " 快捷键循环/随机切换配色主题
-Plug 'rafi/awesome-vim-colorschemes'                  " 精选 Vim 配色方案集合
-Plug 'chxuan/prepare-code'                            " 新建源码文件时自动填充模板框架
-Plug 'chxuan/vim-buffer'                              " 缓冲区快速切换与关闭增强
-Plug 'chxuan/vimplus-startify'                        " Vim 启动欢迎页与最近文件列表
-Plug 'ervandew/supertab'                              " 使用 <Tab> 键触发补全（配合 UltiSnips 与 YCM）
-Plug 'Valloric/YouCompleteMe'，{'on'：[]，'do'：'python3./install.py'} " 语义级代码自动补全、跳转与诊断引擎
-Plug 'Yggdroot/LeaderF'，{'do'：':LeaderfInstallCExtension'}                               " 异步模糊查找工具（文件/函数/Buffer/rg 全局搜索）
-Plug 'easymotion/vim-easymotion'                      " 屏幕内任意位置快速跳转定位
-Plug 'haya14busa/incsearch.vim'                       " 增强版增量实时搜索高亮提示
-Plug 'LunarWatcher/auto-pairs'                        " 括号、引号自动成对补全与智能回删
-Plug 'preservim/nerdtree', {'on': 'NERDTreeToggle'}                             " 侧边栏项目文件目录树浏览器
-Plug 'tiagofumo/vim-nerdtree-syntax-highlight'        " 为 NERDTree 不同文件类型提供语法色彩区分
-Plug 'Xuyuanp/nerdtree-git-plugin'                    " 在 NERDTree 目录树中展示 Git 文件状态图标
-Plug 'godlygeek/tabular'                              " 代码按指定符号或空格垂直对齐插件
-Plug 'tpope/vim-fugitive'                             " 强大的 Vim 内置 Git 集成工具
-Plug 'tpope/vim-surround'                             " 快速增、删、改引号/括号/标签等成对环绕符
-Plug 'preservim/nerdcommenter'                        " 多语言快速批量注释与反注释
-Plug 'tpope/vim-repeat'                               " 让 `.` 重复命令完美支持各类插件操作
-Plug 'tpope/vim-endwise'                              " 自动补全代码块结束关键字（如 if/end 等）
-Plug 'octol/vim-cpp-enhanced-highlight', {'for': 'cpp'}               " 增强 C++ 类、模板及标准库语法高亮
-Plug 'vim-airline/vim-airline'                        " 底部状态栏与顶部 Buffer 标签栏美化插件
-Plug 'vim-airline/vim-airline-themes'                 " Airline 状态栏配套主题合集
-Plug 'ryanoasis/vim-devicons'                         " 为目录树、状态栏及起始页提供 Nerd Font 图标
-Plug 'junegunn/vim-slash'                             " 搜索移动后自动清除高亮并闪烁提示当前位置
-Plug 'junegunn/gv.vim', {'on': ['GV', 'GV!']}                                " Vim 内置 Git 提交历史图形化查看器
-Plug 'kana/vim-textobj-user'                          " 自定义文本对象基础依赖框架
-Plug 'kana/vim-textobj-indent'                        " 按缩进层级选择文本对象（vii / vai）
-Plug 'kana/vim-textobj-syntax'                        " 按语法高亮块选择文本对象
-Plug 'kana/vim-textobj-function'                      " 按函数体选择文本对象（vif / vaf）
-Plug 'sgur/vim-textobj-parameter'                     " 按函数参数选择文本对象（vi, / va,）
-Plug 'Shougo/echodoc.vim'                             " 插入模式在命令行实时回显当前函数参数签名
-Plug 'terryma/vim-smooth-scroll'                      " 半页/整页滚动平滑动画效果
-Plug 'rhysd/clever-f.vim'                             " 增强行内 f/F/t/T 查找，直接按 f/F 连续跳转
-Plug 'vim-scripts/indentpython.vim'                   " 遵循 PEP8 规范的 Python 智能缩进
+Plug 'chxuan/cpp-mode', {'for': 'cpp'}                            " C/C++ 辅助增强（函数跳转、头源文件切换等）
+Plug 'chxuan/vim-edit'                                            " 增强整行复制/删除/修改快捷命令
+Plug 'chxuan/change-colorscheme'                                  " 快捷键循环/随机切换配色主题
+Plug 'rafi/awesome-vim-colorschemes'                              " 精选 Vim 配色方案集合
+Plug 'chxuan/prepare-code'                                        " 新建源码文件时自动填充模板框架
+Plug 'chxuan/vim-buffer'                                          " 缓冲区快速切换与关闭增强
+Plug 'chxuan/vimplus-startify'                                    " Vim 启动欢迎页与最近文件列表
+Plug 'ervandew/supertab'                                          " 使用 <Tab> 键触发补全（配合 UltiSnips 与 YCM）
+Plug 'Valloric/YouCompleteMe', {'do': 'python3 ./install.py'}     " 语义级代码自动补全、跳转与诊断引擎
+Plug 'Yggdroot/LeaderF', {'do': ':LeaderfInstallCExtension'}      " 异步模糊查找工具（文件/函数/Buffer/rg 全局搜索）
+Plug 'easymotion/vim-easymotion'                                  " 屏幕内任意位置快速跳转定位
+Plug 'haya14busa/incsearch.vim'                                   " 增强版增量实时搜索高亮提示
+Plug 'LunarWatcher/auto-pairs'                                    " 括号、引号自动成对补全与智能回删
+Plug 'preservim/nerdtree', {'on': 'NERDTreeToggle'}               " 侧边栏项目文件目录树浏览器
+Plug 'tiagofumo/vim-nerdtree-syntax-highlight'                    " 为 NERDTree 不同文件类型提供语法色彩区分
+Plug 'Xuyuanp/nerdtree-git-plugin'                                " 在 NERDTree 目录树中展示 Git 文件状态图标
+Plug 'godlygeek/tabular'                                          " 代码按指定符号或空格垂直对齐插件
+Plug 'tpope/vim-fugitive'                                         " 强大的 Vim 内置 Git 集成工具
+Plug 'tpope/vim-surround'                                         " 快速增、删、改引号/括号/标签等成对环绕符
+Plug 'preservim/nerdcommenter'                                    " 多语言快速批量注释与反注释
+Plug 'tpope/vim-repeat'                                           " 让 `.` 重复命令完美支持各类插件操作
+Plug 'tpope/vim-endwise'                                          " 自动补全代码块结束关键字（如 if/end 等）
+Plug 'octol/vim-cpp-enhanced-highlight', {'for': 'cpp'}           " 增强 C++ 类、模板及标准库语法高亮
+Plug 'vim-airline/vim-airline'                                    " 底部状态栏与顶部 Buffer 标签栏美化插件
+Plug 'vim-airline/vim-airline-themes'                             " Airline 状态栏配套主题合集
+Plug 'ryanoasis/vim-devicons'                                     " 为目录树、状态栏及起始页提供 Nerd Font 图标
+Plug 'junegunn/vim-slash'                                         " 搜索移动后自动清除高亮并闪烁提示当前位置
+Plug 'junegunn/gv.vim', {'on': ['GV', 'GV!']}                     " Vim 内置 Git 提交历史图形化查看器
+Plug 'kana/vim-textobj-user'                                      " 自定义文本对象基础依赖框架
+Plug 'kana/vim-textobj-indent'                                    " 按缩进层级选择文本对象（vii / vai）
+Plug 'kana/vim-textobj-syntax'                                    " 按语法高亮块选择文本对象
+Plug 'kana/vim-textobj-function'                                  " 按函数体选择文本对象（vif / vaf）
+Plug 'sgur/vim-textobj-parameter'                                 " 按函数参数选择文本对象（vi, / va,）
+Plug 'Shougo/echodoc.vim'                                         " 插入模式在命令行实时回显当前函数参数签名
+Plug 'terryma/vim-smooth-scroll'                                  " 半页/整页滚动平滑动画效果
+Plug 'rhysd/clever-f.vim'                                         " 增强行内 f/F/t/T 查找，直接按 f/F 连续跳转
+Plug 'vim-scripts/indentpython.vim'                               " 遵循 PEP8 规范的 Python 智能缩进
 
 " 个人扩展与 IC/EDA 专用插件
-Plug 'itchyny/vim-cursorword'                         " 自动下划线高亮光标下相同的单词
-Plug 'morhetz/gruvbox'                                " 经典复古暖色调配色主题
-Plug 'skywind3000/vim-dict'                           " 常见编程语言关键字字典补全库
+Plug 'itchyny/vim-cursorword'                                     " 自动下划线高亮光标下相同的单词
+Plug 'morhetz/gruvbox'                                            " 经典复古暖色调配色主题
+Plug 'skywind3000/vim-dict'                                       " 常见编程语言关键字字典补全库
 Plug 'wjwyyjr/verilog_systemverilog.vim', { 'for' : ['verilog', 'systemverilog'] }  " Verilog/SV 语法、缩进与例化跳转
-Plug 'lfv89/vim-interestingwords'                     " 同时用多种颜色高亮标记多个关键词便于查错
-Plug 'skywind3000/asyncrun.vim'                       " 异步执行外部命令并在终端或 Quickfix 输出
-Plug 'SirVer/ultisnips'                               " 高效可扩展的代码片段（Snippet）引擎
-Plug 'honza/vim-snippets'                             " 多语言通用代码模板片段库
-Plug 'vim-scripts/VisIncr'                            " 列块选中数字/字母自动递增序列生成（总线/引脚编号利器）
-Plug 'wjwyyjr/automatic-verilog'                      " Verilog 自动化辅助（自动例化/连线/声明/RTL 结构树）
-Plug 'kqito/vim-easy-replace'                         " 快捷的交互式单词/选区替换工具
-Plug 'iamcco/mathjax-support-for-mkdp'                " Markdown 预览的 MathJax 数学公式渲染支持
+Plug 'lfv89/vim-interestingwords'                                 " 同时用多种颜色高亮标记多个关键词便于查错
+Plug 'skywind3000/asyncrun.vim'                                   " 异步执行外部命令并在终端或 Quickfix 输出
+Plug 'SirVer/ultisnips'                                           " 高效可扩展的代码片段（Snippet）引擎
+Plug 'honza/vim-snippets'                                         " 多语言通用代码模板片段库
+Plug 'vim-scripts/VisIncr'                                        " 列块选中数字/字母自动递增序列生成（总线/引脚编号利器）
+Plug 'wjwyyjr/automatic-verilog'                                  " Verilog 自动化辅助（自动例化/连线/声明/RTL 结构树）
+Plug 'kqito/vim-easy-replace'                                     " 快捷的交互式单词/选区替换工具
+Plug 'iamcco/mathjax-support-for-mkdp'                            " Markdown 预览的 MathJax 数学公式渲染支持
 Plug 'iamcco/markdown-preview.nvim', { 'do': { -> mkdp#util#install() }, 'for': ['markdown', 'vim-plug']}  " Markdown 浏览器实时预览
-Plug 'sainnhe/everforest'                             " 护眼森林绿系配色主题（当前默认）
-Plug 'sheerun/vim-polyglot'                           " 综合多语言语法支持合集
-Plug 'dense-analysis/ale'                             " 异步代码检查与诊断引擎（支持 Verilator / Verible LSP）
-Plug 'Vim-Geek/largefile.vim'                         " 超大文件自动降级耗时特性防止卡死
-Plug 'kingmilian/AuthorInfo'                          " 一键生成与更新源码文件头作者及版权注释
-Plug 'andymass/vim-matchup'                           " 增强版代码块匹配高亮与跳转（替代内置 matchit）
-Plug 'junegunn/vim-easy-align'                        " 多列代码/端口/注释交互式快速对齐工具
-Plug 'szw/vim-maximizer' 
+Plug 'sainnhe/everforest'                                         " 护眼森林绿系配色主题（当前默认）
+Plug 'sheerun/vim-polyglot'                                       " 综合多语言语法支持合集
+Plug 'dense-analysis/ale'                                         " 异步代码检查与诊断引擎（支持 Verilator / Verible LSP）
+Plug 'Vim-Geek/largefile.vim'                                     " 超大文件自动降级耗时特性防止卡死
+Plug 'kingmilian/AuthorInfo'                                      " 一键生成与更新源码文件头作者及版权注释
+Plug 'andymass/vim-matchup'                                       " 增强版代码块匹配高亮与跳转（替代内置 matchit）
+Plug 'junegunn/vim-easy-align'                                    " 多列代码/端口/注释交互式快速对齐工具
+Plug 'liuchengxu/vim-which-key'                                   " 按下前缀键停顿后弹出中文分组快捷键提示面板
+Plug 'szw/vim-maximizer'                                          " 一键最大化/还原当前分屏窗口
 
 " 个人定制配置仓库
-Plug 'wjwyyjr/wj-vim-settings'                        " 个人自定义函数、分割线与 Verilog 格式化配置
+Plug 'wjwyyjr/wj-vim-settings'                                    " 个人自定义函数、分割线与 Verilog 格式化配置
 
 " 加载用户自定义插件列表
 if filereadable(expand($HOME . '/.vimrc.custom.plugins'))
@@ -577,14 +577,14 @@ let g:ale_lint_on_insert_leave            = 1                                   
 let g:ale_lint_on_enter                   = 1                                            " 打开或进入文件缓冲区时触发检查
 let g:ale_lint_on_save                    = 1                                            " 保存文件时触发检查
 
-" ALE 手动检查、重置、错误上下跳转与 LSP 导航快捷键（,jd 跳定义 / ,jr 找引用 / ,K 悬停信息）
+" ALE 手动检查、重置、错误上下跳转与 LSP 导航快捷键（,jd 跳定义 / ,jr 找引用 / ,jh 悬停信息）
 nnoremap <leader>ck :ALELint<CR>
 nnoremap <leader>cq :ALEReset<CR>
 nnoremap <A-]>      :ALENextWrap<CR>
 nnoremap <A-[>      :ALEPreviousWrap<CR>
 nnoremap <leader>jd :ALEGoToDefinition<CR>
 nnoremap <leader>jr :ALEFindReferences<CR>
-nnoremap <leader>K  :ALEHover<CR>
+nnoremap <leader>jh :ALEHover<CR>
 
 highlight ALEErrorSign   guifg=red              " 设置 ALE 错误标记文字前景色为红色
 highlight ALEWarningSign guifg=yellow           " 设置 ALE 警告标记文字前景色为黄色
@@ -641,9 +641,9 @@ let g:atv_snippet_device        = ''                         " 文件头默认�
 let g:atv_snippet_author        = 'Bruce Wang'               " 文件头作者署名
 let g:atv_snippet_email         = 'wjwyyjr@gmail.com'        " 文件头作者邮箱
 let g:atv_snippet_website       = ''                         " 文件头个人主页
-let g:atv_autoinst_incl_cmnt    = 0  "例化时是否包含注释
-let g:atv_autoinst_inst_new     = 0 " 例化生成时加new方式(0=旧式)
-let g:atv_autoinst_inst_del     = 0  " 例化生成时带删除标记
+let g:atv_autoinst_incl_cmnt    = 0                          " 例化时是否包含注释
+let g:atv_autoinst_inst_new     = 0                          " 例化生成时加 new 方式 (0=旧式)
+let g:atv_autoinst_inst_del     = 0                          " 例化生成时带删除标记
 let g:atv_autoinst_add_dir      = 1                          " 自动例化时附加模块所在路径注释
 let g:atv_autoinst_incl_ifdef   = 1                          " 自动例化时保留宏定义条件编译分支
 let g:atv_autoinst_95_support   = 1                          " 兼容 Verilog-1995 格式端口提取
@@ -721,6 +721,21 @@ augroup EDALibSettings
     autocmd!
     autocmd BufEnter,BufRead *.lib setlocal ft=
 augroup END
+
+" 上一行是注释时，回车或 o/O 新建行不再自动续写注释符（置于 plug#end() 之后确保最后执行）
+augroup NoAutoComment
+    autocmd!
+    autocmd FileType,BufEnter * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
+augroup END
+
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" vim-which-key 中文分组快捷键提示面板
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" 按下 <leader> (逗号) 停顿 500ms 后弹出中文提示，具体菜单映射见 wj-vim-settings/autoload/which_key_config.vim
+set timeoutlen=500
+nnoremap <silent> <leader> :<c-u>WhichKey ','<CR>
+vnoremap <silent> <leader> :<c-u>WhichKeyVisual ','<CR>
+call which_key_config#Setup()
 
 " 加载用户局部自定义配置（用于覆盖本文件默认设置）
 if filereadable(expand($HOME . '/.vimrc.custom.config'))
