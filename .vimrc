@@ -88,7 +88,7 @@ set noswapfile                  " 禁止生成 .swp 交换临时文件
 set autoread                    " 文件在 Vim 外部被修改时自动重新载入
 set autowrite                   " 切换缓冲区或执行外部命令时自动保存修改
 set confirm                     " 退出未保存或操作只读文件时弹出确认提示
-set undofile                    " 久化撤销历史到文件(跨会话可undo)，比不备份更稳
+set undofile                    " 持久化撤销历史到文件(跨会话可undo)，比不备份更稳
 set undodir=~/.vim/undodir      " 撤销历史存放目录
 set nowritebackup               " 写文件前不生成备份(结合nobackup即完全不产生备份文件)
 
@@ -124,7 +124,7 @@ if has("gui_running")
     set guioptions-=b                              " 隐藏底部横向滚动条
     set showtabline=0                              " 隐藏原生顶部 Tab 标签栏（由 airline 接管）
     " set guicursor=n-v-c:ver5                     " 备用：普通/可视模式使用竖线光标
-    set guicursor=a:block                          " 所有模式下均使用方块光标
+    " set guicursor+=a:blinkon0                    " 设置光标不闪烁
     winpos 1919 41                                 " 设置 GUI 启动时的窗口屏幕坐标
     set lines=68 columns=136                       " 设置 GUI 启动时的初始窗口行列大小
     " 为 interestingwords 插件配置多色高亮调色板
@@ -147,7 +147,7 @@ command! -nargs=1 -bar UnPlug call s:deregister(<args>)
 " 禁用 vim-polyglot 中与专用插件冲突的语言包（使用专用 verilog/c/cpp/python 插件，并防止 vlang 抢占 *.v）
 let g:polyglot_disabled = ['v', 'vlang', 'verilog', 'systemverilog', 'c', 'cpp', 'python']
 
-call plug#begin('~/.vim/plugged')
+slient! call plug#begin('~/.vim/plugged')
 
 " Vimplus 基础核心插件
 Plug 'chxuan/cpp-mode', {'for': 'cpp'}                            " C/C++ 辅助增强（函数跳转、头源文件切换等）
@@ -342,6 +342,7 @@ let g:prepare_code_plugin_path = expand($HOME . "/.vim/plugged/prepare-code")  "
 
 " vim-buffer 缓冲区快捷切换与关闭（Ctrl-p/n 前后切换，,d 关闭当前，,D 仅保留当前）
 nnoremap <silent> <c-p>     :PreviousBuffer<CR>
+nnoremap <silent> <c-p> <C-^> "在最近两个缓冲间切换(exchanged buffer)
 nnoremap <silent> <c-n>     :NextBuffer<CR>
 nnoremap <silent> <leader>d :CloseBuffer<CR>
 nnoremap <silent> <leader>D :BufOnly<CR>
