@@ -43,8 +43,9 @@
 
 | 快捷键 | 说明 |
 | :--- | :--- |
-| `,ck` | 手动触发 ALE 异步检查 (`Verilator` + `Verible LSP`) |
-| `,cq` | 清除并重置 ALE 错误标记 |
+| `,ck` | 开启 ALE 并立即执行一次异步检查 (`Verilator` + `Verible LSP`) |
+| `,ct` | 一键切换 ALE 开启 / 关闭状态 (`ALEToggle`) |
+| `,cq` | 关闭 ALE 并清空所有错误标记 (`ALEDisable`) |
 | `<A-]>` / `<A-[>` | 跳转到下一个 / 上一个 ALE 报错或警告 |
 | `,mc` | 使用 `iverilog -g2012 -Wall` 异步编译当前文件并在 Quickfix 中跳转错误 |
 | `,v` | 使用 `verilog-format` 对齐格式化（Normal 整文件 / Visual 仅对齐选中行） |

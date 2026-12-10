@@ -585,6 +585,7 @@ let g:ale_linters = {
 \   'systemverilog': ['verilator', 'verible_ls'],
 \ }
 
+let g:ale_enabled                         = 0                                            " 默认关闭 ALE（写完代码后按 ,ck 开启并检查，避免编码中途被打扰）
 let g:ale_verilog_verilator_options       = '-I/home/wj/IC_Design --lint-only -Wall'     " 默认 Verilator 参数（动态工程由 ftplugin 覆盖）
 let g:ale_verilog_verible_ls_executable   = expand('~/.local/bin/verible-verilog-ls')    " Verible LSP 可执行文件路径
 let g:ale_sign_error                      = ''                                          " 左侧错误图标
@@ -593,14 +594,15 @@ let g:airline#extensions#ale#enabled      = 1                                   
 let g:ale_echo_msg_error_str              = 'E'                                          " 底部报错消息错误前缀
 let g:ale_echo_msg_warning_str            = 'W'                                          " 底部报错消息警告前缀
 let g:ale_echo_msg_format                 = '[%linter%] %s [%severity%]'                 " 底部诊断信息展示格式
-let g:ale_lint_on_text_changed            = 'normal'                                     " 仅在普通模式修改文本后异步触发检查
-let g:ale_lint_on_insert_leave            = 1                                            " 退出插入模式时触发检查
-let g:ale_lint_on_enter                   = 1                                            " 打开或进入文件缓冲区时触发检查
-let g:ale_lint_on_save                    = 1                                            " 保存文件时触发检查
+let g:ale_lint_on_text_changed            = 'normal'                                     " 开启 ALE 后仅在普通模式修改文本触发检查
+let g:ale_lint_on_insert_leave            = 1                                            " 开启 ALE 后退出插入模式时触发检查
+let g:ale_lint_on_enter                   = 1                                            " 开启 ALE 后进入文件缓冲区时触发检查
+let g:ale_lint_on_save                    = 1                                            " 开启 ALE 后保存文件时触发检查
 
-" ALE 手动检查、重置、错误上下跳转与 LSP 导航快捷键（,jd 跳定义 / ,jr 找引用 / ,jh 悬停信息）
-nnoremap <leader>ck :ALELint<CR>
-nnoremap <leader>cq :ALEReset<CR>
+" ALE 按需开启检查/切换/关闭、错误跳转与 LSP 导航（,ck 开启并检查 / ,ct 开关切换 / ,cq 关闭清空）
+nnoremap <leader>ck :if !get(g:, 'ale_enabled', 0) \| ALEEnable \| else \| ALELint \| endif<CR>
+nnoremap <leader>ct :ALEToggle<CR>
+nnoremap <leader>cq :ALEDisable<CR>
 nnoremap <A-]>      :ALENextWrap<CR>
 nnoremap <A-[>      :ALEPreviousWrap<CR>
 nnoremap <leader>jd :ALEGoToDefinition<CR>
