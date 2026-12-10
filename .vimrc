@@ -38,7 +38,10 @@ set cursorline                  " 高亮显示光标所在当前行
 set whichwrap+=<,>,h,l          " 允许方向键和 h/l 在行首行尾跨行移动
 set ttimeoutlen=20              " 设置键码超时时间（ms），兼顾 <ESC> 响应与终端序列完整
 set virtualedit=block,onemore   " 块选择及普通模式下允许光标移至行尾字符之后
-" set signcolumn=yes            " 始终显示左侧符号标记列（避免界面跳动）
+set signcolumn=yes              " 始终显示左侧符号标记列（避免 ALE/YCM 图标引起代码左右抖动）
+set noshowmode                  " 隐藏左下角冗余的 -- INSERT -- 模式提示（已有 Airline 展示）
+set pumheight=12                " 限制自动补全候选弹窗最多显示 12 行
+set fillchars+=vert:│,fold:·    " 使用纤细制表竖线作为分屏分割线，提升多窗口质感
 " set cursorcolumn              " 高亮显示光标所在当前列
 if has("termguicolors")
     set termguicolors           " 开启真彩色（24-bit True Color）支持
@@ -91,6 +94,9 @@ set confirm                     " 退出未保存或操作只读文件时弹出�
 set undofile                    " 持久化撤销历史到文件(跨会话可undo)，比不备份更稳
 set undodir=~/.vim/undodir      " 撤销历史存放目录
 set nowritebackup               " 写文件前不生成备份(结合nobackup即完全不产生备份文件)
+if !isdirectory(expand('~/.vim/undodir'))
+    call mkdir(expand('~/.vim/undodir'), 'p')
+endif
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " 编码与语言设置
@@ -147,7 +153,7 @@ command! -nargs=1 -bar UnPlug call s:deregister(<args>)
 " 禁用 vim-polyglot 中与专用插件冲突的语言包（使用专用 verilog/c/cpp/python 插件，并防止 vlang 抢占 *.v）
 let g:polyglot_disabled = ['v', 'vlang', 'verilog', 'systemverilog', 'c', 'cpp', 'python']
 
-slient! call plug#begin('~/.vim/plugged')
+call plug#begin('~/.vim/plugged')
 
 " Vimplus 基础核心插件
 Plug 'chxuan/cpp-mode', {'for': 'cpp'}                            " C/C++ 辅助增强（函数跳转、头源文件切换等）
@@ -211,6 +217,7 @@ Plug 'andymass/vim-matchup'                                       " 增强版代
 Plug 'junegunn/vim-easy-align'                                    " 多列代码/端口/注释交互式快速对齐工具
 Plug 'liuchengxu/vim-which-key'                                   " 按下前缀键停顿后弹出中文分组快捷键提示面板
 Plug 'szw/vim-maximizer'                                          " 一键最大化/还原当前分屏窗口
+Plug 'Yggdroot/indentLine'                                        " 显示淡淡的缩进竖向参考线（辅助对齐深层代码块）
 
 " 个人定制配置仓库
 Plug 'wjwyyjr/wj-vim-settings'                                    " 个人自定义函数、分割线与 Verilog 格式化配置
@@ -276,23 +283,36 @@ set background=dark             " 设置深色背景模式
 " colorscheme OceanicNext
 " colorscheme happy_hacking
 " colorscheme default
-colorscheme everforest          " 启用 everforest 作为默认配色主题
+let g:everforest_background         = 'medium'                  " Everforest 对比度 (hard / medium / soft)
+let g:everforest_better_performance = 1                         " 开启 Everforest 性能优化（大文件下更流畅）
+colorscheme everforest                                          " 启用 everforest 作为默认配色主题
+
+" 仅当前活动窗口显示 cursorline，多窗口分屏时一眼识别焦点位置
+augroup ActiveWinCursorLine
+    autocmd!
+    autocmd WinEnter,BufWinEnter * setlocal cursorline
+    autocmd WinLeave             * setlocal nocursorline
+augroup END
+
+" indentLine 缩进参考线配置
+let g:indentLine_char            = '│'                          " 使用纤细竖线作为缩进参考线
+let g:indentLine_concealcursor   = ''                           " 光标所在行不触发 conceal 隐藏（如引号不消失）
+let g:indentLine_fileTypeExclude = ['startify', 'nerdtree', 'help', 'markdown', 'json', 'which_key']
 
 " Airline 状态栏配置
-" let g:airline_theme                    = "onedark"
-" let g:airline_theme                    = "gruvbox"
-" let g:airline_theme                    = "badwolf"
-let g:airline_powerline_fonts            = 1    " 启用 Powerline/Nerd Font 箭头符号
-let g:airline#extensions#tabline#enabled = 1    " 启用顶部 Tabline 显示所有已打开的 Buffer
+let g:airline_theme                         = 'everforest'      " 与主配色同步的 Airline 状态栏主题
+let g:airline_powerline_fonts               = 1                 " 启用 Powerline/Nerd Font 箭头符号
+let g:airline#extensions#tabline#enabled    = 1                 " 启用顶部 Tabline 显示所有已打开的 Buffer
+let g:airline#extensions#tabline#formatter  = 'unique_tail'     " 标签栏精简显示文件名（仅重名时补充父目录）
 if !exists('g:airline_symbols')
     let g:airline_symbols = {}
 endif
-let g:airline_left_sep                   = ''  " 状态栏左侧主分隔符
-let g:airline_left_alt_sep               = ''  " 状态栏左侧次分隔符
-let g:airline_right_sep                  = ''  " 状态栏右侧主分隔符
-let g:airline_right_alt_sep              = ''  " 状态栏右侧次分隔符
+let g:airline_left_sep                      = ''               " 状态栏左侧主分隔符
+let g:airline_left_alt_sep                  = ''               " 状态栏左侧次分隔符
+let g:airline_right_sep                     = ''               " 状态栏右侧主分隔符
+let g:airline_right_alt_sep                 = ''               " 状态栏右侧次分隔符
 
-let g:airline#extensions#tabline#buffer_idx_mode = 1  " 为顶部 Buffer 标签显示数字编号
+let g:airline#extensions#tabline#buffer_idx_mode = 1          " 为顶部 Buffer 标签显示数字编号
 
 " 通过 <leader>+数字快速切换对应编号的 Buffer，或使用 -/+ 前后切换
 nmap <leader>1 <Plug>AirlineSelectTab1
@@ -340,9 +360,9 @@ inoremap <silent> <F12> <esc> :ShowColorScheme<CR>
 " prepare-code 代码模板路径配置
 let g:prepare_code_plugin_path = expand($HOME . "/.vim/plugged/prepare-code")  " 指定模板目录位置
 
-" vim-buffer 缓冲区快捷切换与关闭（Ctrl-p/n 前后切换，,d 关闭当前，,D 仅保留当前）
-nnoremap <silent> <c-p>     :PreviousBuffer<CR>
-nnoremap <silent> <c-p> <C-^> "在最近两个缓冲间切换(exchanged buffer)
+" vim-buffer 缓冲区快捷切换与关闭（Ctrl-p 在最近两个 Buffer 间切换，Ctrl-n 下一 Buffer，,d 关闭，,D 仅保留当前）
+" nnoremap <silent> <c-p>     :PreviousBuffer<CR>
+nnoremap <silent> <c-p>     <C-^>
 nnoremap <silent> <c-n>     :NextBuffer<CR>
 nnoremap <silent> <leader>d :CloseBuffer<CR>
 nnoremap <silent> <leader>D :BufOnly<CR>
@@ -553,8 +573,8 @@ nnoremap <leader>gg :GV?<CR>
 nnoremap <leader>gs :Git<CR>
 nnoremap <leader>gd :Git diff % <CR>
 
-" vim-maximizer
-nnoremap <silent><leader>m :MaximizerToggle<CR> "最大化/还原当前分屏窗口
+" vim-maximizer：最大化 / 还原当前分屏窗口（使用 ,z 避开 ,m 编译前缀）
+nnoremap <silent> <leader>z :MaximizerToggle<CR>
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " ALE 异步语法检查配置（替代同步阻塞的 syntastic）
