@@ -634,7 +634,7 @@ let g:NERDSpaceDelims  = 1                      " 注释符与代码之间自动
 " vim-devicons 文件图标显示配置
 let g:webdevicons_enable                      = 1   " 全局启用 devicons 图标
 let g:webdevicons_enable_nerdtree             = 1   " 在 NERDTree 目录树中显示文件图标
-let g:webdevicons_enable_airline_tabline      = 0   " 禁用 Airline 顶部 Tabline 图标（保持简洁）
+let g:webdevicons_enable_airline_tabline      = 1   " 禁用 Airline 顶部 Tabline 图标（保持简洁）
 let g:webdevicons_enable_airline_statusline   = 1   " 在 Airline 底部状态栏显示文件类型图标
 let g:webdevicons_enable_startify             = 1   " 在 Startify 启动页显示文件图标
 let g:WebDevIconsUnicodeDecorateFolderNodes   = 1   " 为文件夹节点启用图标装饰
@@ -764,3 +764,11 @@ call which_key_config#Setup()
 if filereadable(expand($HOME . '/.vimrc.custom.config'))
     source $HOME/.vimrc.custom.config
 endif
+
+" 仅在 NERDTree 中隐藏光标行的图标括号和节点分隔符
+augroup NERDTreeConceal
+    autocmd!
+    autocmd FileType,BufWinEnter,WinEnter * if &l:filetype ==# 'nerdtree' |
+        \ setlocal conceallevel=3 concealcursor=nvic |
+        \ endif
+augroup END
