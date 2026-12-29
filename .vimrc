@@ -394,13 +394,29 @@ let NERDTreeMinimalUI                        = 1  " 使用精简界面（隐藏�
 let NERDTreeChDirMode                        = 2  " 更改目录树根目录时同步切换 Vim 工作目录
 
 " 切换文件时自动在已打开的 NERDTree 窗口中定位高亮当前文件
-function! UpdateNERDTree()
-    if expand('%:p') != '' && filereadable(expand('%:p'))
-        if exists('t:NERDTreeBufName') && bufwinnr(t:NERDTreeBufName) != -1
-            NERDTreeFind
-            wincmd p
-        endif
+function! UpdateNERDTree() abort
+    if &buftype !=# '' || !exists('t:NERDTreeBufName') || get(t:, 'treeSyncBusy', 0)
+        return
     endif
+    let tree = bufwinid(t:NERDTreeBufName)
+    if tree == -1
+        return
+    endif
+    let path = expand('%:p')
+    " 手动移动目录树光标或刷新树后，允许重新定位同一文件
+    let state = [path, getcurpos(tree)[1], getbufvar(t:NERDTreeBufName, 'changedtick')]
+    if empty(path) || getwinvar(tree, 'lastTreeSync', []) ==# state || !filereadable(path)
+        return
+    endif
+    let origin = win_getid()
+    let t:treeSyncBusy = 1
+    try
+        NERDTreeFind
+        call setwinvar(tree, 'lastTreeSync', [path, getcurpos(tree)[1], getbufvar(t:NERDTreeBufName, 'changedtick')])
+    finally
+        call win_gotoid(origin)
+        let t:treeSyncBusy = 0
+    endtry
 endfunction
 
 augroup NERDTreeAutocmds
@@ -459,7 +475,7 @@ nnoremap <leader>ff :YcmCompleter FixIt<CR>
 nmap     <F5>       :YcmDiags<CR>
 
 " 向上级目录递归查找 ctags 生成的符号索引文件
-set tags+=../tags,../../tags,../../../tags,../../../../tags,../../../../../tags
+set tags=./tags;,tags
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " 搜索与快速跳转插件
@@ -765,10 +781,15 @@ if filereadable(expand($HOME . '/.vimrc.custom.config'))
     source $HOME/.vimrc.custom.config
 endif
 
-" 仅在 NERDTree 中隐藏光标行的图标括号和节点分隔符
+" 等 indentLine 恢复窗口选项后，再隐藏目录树的图标括号和节点分隔符
+function! NERDTreeApplyConceal(winid, timer) abort
+    if getwinvar(a:winid, '&filetype') ==# 'nerdtree'
+        call win_execute(a:winid, 'setlocal conceallevel=3 concealcursor=nvic')
+    endif
+endfunction
 augroup NERDTreeConceal
     autocmd!
     autocmd FileType,BufWinEnter,WinEnter * if &l:filetype ==# 'nerdtree' |
-        \ setlocal conceallevel=3 concealcursor=nvic |
+        \ call timer_start(0, function('NERDTreeApplyConceal', [win_getid()])) |
         \ endif
 augroup END
