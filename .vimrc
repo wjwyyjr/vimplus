@@ -22,18 +22,18 @@
 " 通用设置
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 let mapleader = ","             " 定义 <leader> 前缀键为逗号
-set nocompatible                " 关闭兼容原始 Vi 模式，启用 Vim 增强特性
-filetype on                     " 开启文件类型自动侦测
-filetype plugin on              " 允许加载对应文件类型的专属插件
+if has('vim_starting')
+    set nocompatible
+    filetype plugin indent on
+    syntax enable
+    set number                  " 启动时显示行号，重载保留各窗口的设置
+endif
 set noeb                        " 关闭操作错误时的声音/闪烁提示
-syntax enable                   " 开启语法高亮功能
-syntax on                       " 允许使用自定义配色覆盖默认语法高亮
 set t_Co=256                    " 终端模式下开启 256 色支持
 set cmdheight=2                 " 设置底部命令行区域高度为 2 行
 set showcmd                     " 在右下角显示已输入但未完成的命令或选中行数
 set ruler                       " 在状态栏右下角始终显示当前光标行列位置
 set laststatus=2                " 始终显示底部状态栏（即使只有单个窗口）
-set number                      " 显示绝对行号
 set cursorline                  " 高亮显示光标所在当前行
 set whichwrap+=<,>,h,l          " 允许方向键和 h/l 在行首行尾跨行移动
 set ttimeoutlen=20              " 设置键码超时时间（ms），兼顾 <ESC> 响应与终端序列完整
@@ -52,21 +52,21 @@ set splitright                  " 垂直分屏时新窗口放在右侧
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " 代码缩进和排版
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-set autoindent                  " 新行继承上一行的缩进对齐方式
-set cindent                     " 启用 C/C++ 风格的精准自动缩进
-set cinoptions=g0,:0,N-s,(0     " 自定义 C/C++ 作用域/case/namespace 等细节缩进规则
-set smartindent                 " 根据代码语法结构智能调整缩进
-filetype indent on              " 根据不同文件类型加载对应的缩进规则
-set expandtab                   " 插入模式下将 Tab 制表符自动转换为空格
-set tabstop=4                   " 设置一个 Tab 字符在显示时占用的空格宽度为 4
-set shiftwidth=4                " 设置自动缩进（>> / << / =）每次移动的空格数为 4
-set softtabstop=4               " 设置退格/Tab 键单次处理的连续空格数为 4
-set smarttab                    " 在行首按 Tab/Backspace 时按 shiftwidth 宽度增减缩进
-set nowrap                      " 禁止超长行自动折行显示
-set backspace=indent,eol,start  " 允许在插入模式下用退格键删除缩进、换行符及起始前内容
-set sidescroll=10               " 水平滚屏时每次横向移动 10 个字符
-set nofoldenable                " 打开文件时默认禁用代码折叠
-set scrolloff=5                 " 光标距窗口上/下边缘不足5行时自动滚动
+" 只更新缩进默认值，保留当前文件的局部缩进设置
+setglobal autoindent                  " 新行继承上一行的缩进对齐方式
+setglobal cindent                     " 启用 C/C++ 风格的精准自动缩进
+setglobal cinoptions=g0,:0,N-s,(0     " 自定义 C/C++ 作用域/case/namespace 等细节缩进规则
+setglobal smartindent                 " 根据代码语法结构智能调整缩进
+setglobal expandtab                   " 插入模式下将 Tab 制表符自动转换为空格
+setglobal tabstop=4                   " 设置一个 Tab 字符在显示时占用的空格宽度为 4
+setglobal shiftwidth=4                " 设置自动缩进（>> / << / =）每次移动的空格数为 4
+setglobal softtabstop=4               " 设置退格/Tab 键单次处理的连续空格数为 4
+set smarttab                          " 在行首按 Tab/Backspace 时按 shiftwidth 宽度增减缩进
+set nowrap                            " 禁止超长行自动折行显示
+set backspace=indent,eol,start        " 允许在插入模式下用退格键删除缩进、换行符及起始前内容
+set sidescroll=10                     " 水平滚屏时每次横向移动 10 个字符
+set nofoldenable                      " 打开文件时默认禁用代码折叠
+set scrolloff=5                       " 光标距窗口上/下边缘不足5行时自动滚动
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " 代码补全
@@ -111,7 +111,7 @@ set fileencodings=utf8,ucs-bom,gbk,cp936,gb2312,gb18030  " 打开文件时按顺
 " GVim / MacVim 图形界面设置
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 if has("gui_running")
-    let system = system('uname -s')                " 获取当前操作系统名称以区分字体配置
+    let system = system('uname -s')                              " 获取当前操作系统名称以区分字体配置
     if system == "Darwin\n"
         set guifont=Droid\ Sans\ Mono\ Nerd\ Font\ Complete:h18  " macOS 下 GUI 字体及字号
     else
@@ -123,16 +123,19 @@ if has("gui_running")
         " set guifont=AnonymicePro\ Nerd\ Font\ Mono\ 13
         set guifont=RecMonoSmCasual\ Nerd\ Font\ Mono\ 11        " Linux 下 GUI 等宽 Nerd 字体
     endif
-    set guioptions-=m                              " 隐藏 GUI 顶部菜单栏
-    set guioptions-=T                              " 隐藏 GUI 顶部工具栏
-    set guioptions-=L                              " 隐藏垂直分屏时的左侧滚动条
-    set guioptions-=r                              " 隐藏右侧滚动条
-    set guioptions-=b                              " 隐藏底部横向滚动条
-    set showtabline=0                              " 隐藏原生顶部 Tab 标签栏（由 airline 接管）
-    " set guicursor=n-v-c:ver5                     " 备用：普通/可视模式使用竖线光标
-    " set guicursor+=a:blinkon0                    " 设置光标不闪烁
-    winpos 1919 41                                 " 设置 GUI 启动时的窗口屏幕坐标
-    set lines=68 columns=136                       " 设置 GUI 启动时的初始窗口行列大小
+    set guioptions-=m                                            " 隐藏 GUI 顶部菜单栏
+    set guioptions-=T                                            " 隐藏 GUI 顶部工具栏
+    set guioptions-=L                                            " 隐藏垂直分屏时的左侧滚动条
+    set guioptions-=r                                            " 隐藏右侧滚动条
+    set guioptions-=b                                            " 隐藏底部横向滚动条
+    set guioptions-=e                                            " 使用 Vim 绘制的标签栏，交给 Airline 渲染
+    set showtabline=2                                            " 重载配置后仍显示顶部标签栏
+    " set guicursor=n-v-c:ver5                                   " 备用：普通/可视模式使用竖线光标
+    " set guicursor+=a:blinkon0                                  " 设置光标不闪烁
+    if has('vim_starting')                                       " 仅在启动时设置窗口位置和大小
+        winpos 1919 41
+        set lines=68 columns=136
+    endif
     " 为 interestingwords 插件配置多色高亮调色板
     let g:interestingWordsGUIColors = ['#8CCBEA', '#A4E57E', '#FFDB72', '#FF7272', '#FFB3FF', '#9999FF']
 endif
@@ -153,6 +156,8 @@ command! -nargs=1 -bar UnPlug call s:deregister(<args>)
 " 禁用 vim-polyglot 中与专用插件冲突的语言包（使用专用 verilog/c/cpp/python 插件，并防止 vlang 抢占 *.v）
 let g:polyglot_disabled = ['v', 'vlang', 'verilog', 'systemverilog', 'c', 'cpp', 'python']
 
+" 插件列表只在启动时初始化，避免重载时重复注册插件和文件类型事件
+if has('vim_starting')
 call plug#begin('~/.vim/plugged')
 
 " Vimplus 基础核心插件
@@ -195,29 +200,29 @@ Plug 'rhysd/clever-f.vim'                                         " 增强行内
 Plug 'vim-scripts/indentpython.vim'                               " 遵循 PEP8 规范的 Python 智能缩进
 
 " 个人扩展与 IC/EDA 专用插件
-Plug 'itchyny/vim-cursorword'                                     " 自动下划线高亮光标下相同的单词
-Plug 'morhetz/gruvbox'                                            " 经典复古暖色调配色主题
-Plug 'skywind3000/vim-dict'                                       " 常见编程语言关键字字典补全库
-Plug 'wjwyyjr/verilog_systemverilog.vim', { 'for' : ['verilog', 'systemverilog'] }  " Verilog/SV 语法、缩进与例化跳转
-Plug 'lfv89/vim-interestingwords'                                 " 同时用多种颜色高亮标记多个关键词便于查错
-Plug 'skywind3000/asyncrun.vim'                                   " 异步执行外部命令并在终端或 Quickfix 输出
-Plug 'SirVer/ultisnips'                                           " 高效可扩展的代码片段（Snippet）引擎
-Plug 'honza/vim-snippets'                                         " 多语言通用代码模板片段库
-Plug 'vim-scripts/VisIncr'                                        " 列块选中数字/字母自动递增序列生成（总线/引脚编号利器）
-Plug 'wjwyyjr/automatic-verilog'                                  " Verilog 自动化辅助（自动例化/连线/声明/RTL 结构树）
-Plug 'kqito/vim-easy-replace'                                     " 快捷的交互式单词/选区替换工具
-Plug 'iamcco/mathjax-support-for-mkdp'                            " Markdown 预览的 MathJax 数学公式渲染支持
+Plug 'itchyny/vim-cursorword'                                                                              " 自动下划线高亮光标下相同的单词
+Plug 'morhetz/gruvbox'                                                                                     " 经典复古暖色调配色主题
+Plug 'skywind3000/vim-dict'                                                                                " 常见编程语言关键字字典补全库
+Plug 'wjwyyjr/verilog_systemverilog.vim', { 'for' : ['verilog', 'systemverilog'] }                         " Verilog/SV 语法、缩进与例化跳转
+Plug 'lfv89/vim-interestingwords'                                                                          " 同时用多种颜色高亮标记多个关键词便于查错
+Plug 'skywind3000/asyncrun.vim'                                                                            " 异步执行外部命令并在终端或 Quickfix 输出
+Plug 'SirVer/ultisnips'                                                                                    " 高效可扩展的代码片段（Snippet）引擎
+Plug 'honza/vim-snippets'                                                                                  " 多语言通用代码模板片段库
+Plug 'vim-scripts/VisIncr'                                                                                 " 列块选中数字/字母自动递增序列生成（总线/引脚编号利器）
+Plug 'wjwyyjr/automatic-verilog'                                                                           " Verilog 自动化辅助（自动例化/连线/声明/RTL 结构树）
+Plug 'kqito/vim-easy-replace'                                                                              " 快捷的交互式单词/选区替换工具
+Plug 'iamcco/mathjax-support-for-mkdp'                                                                     " Markdown 预览的 MathJax 数学公式渲染支持
 Plug 'iamcco/markdown-preview.nvim', { 'do': { -> mkdp#util#install() }, 'for': ['markdown', 'vim-plug']}  " Markdown 浏览器实时预览
-Plug 'sainnhe/everforest'                                         " 护眼森林绿系配色主题（当前默认）
-Plug 'sheerun/vim-polyglot'                                       " 综合多语言语法支持合集
-Plug 'dense-analysis/ale'                                         " 异步代码检查与诊断引擎（支持 Verilator / Verible LSP）
-Plug 'Vim-Geek/largefile.vim'                                     " 超大文件自动降级耗时特性防止卡死
-Plug 'kingmilian/AuthorInfo'                                      " 一键生成与更新源码文件头作者及版权注释
-Plug 'andymass/vim-matchup'                                       " 增强版代码块匹配高亮与跳转（替代内置 matchit）
-Plug 'junegunn/vim-easy-align'                                    " 多列代码/端口/注释交互式快速对齐工具
-Plug 'liuchengxu/vim-which-key'                                   " 按下前缀键停顿后弹出中文分组快捷键提示面板
-Plug 'szw/vim-maximizer'                                          " 一键最大化/还原当前分屏窗口
-Plug 'Yggdroot/indentLine'                                        " 显示淡淡的缩进竖向参考线（辅助对齐深层代码块）
+Plug 'sainnhe/everforest'                                                                                  " 护眼森林绿系配色主题（当前默认）
+Plug 'sheerun/vim-polyglot'                                                                                " 综合多语言语法支持合集
+Plug 'dense-analysis/ale'                                                                                  " 异步代码检查与诊断引擎（支持 Verilator / Verible LSP）
+Plug 'Vim-Geek/largefile.vim'                                                                              " 超大文件自动降级耗时特性防止卡死
+Plug 'kingmilian/AuthorInfo'                                                                               " 一键生成与更新源码文件头作者及版权注释
+Plug 'andymass/vim-matchup'                                                                                " 增强版代码块匹配高亮与跳转（替代内置 matchit）
+Plug 'junegunn/vim-easy-align'                                                                             " 多列代码/端口/注释交互式快速对齐工具
+Plug 'liuchengxu/vim-which-key'                                                                            " 按下前缀键停顿后弹出中文分组快捷键提示面板
+Plug 'szw/vim-maximizer'                                                                                   " 一键最大化/还原当前分屏窗口
+Plug 'Yggdroot/indentLine'                                                                                 " 显示淡淡的缩进竖向参考线（辅助对齐深层代码块）
 
 " 个人定制配置仓库
 Plug 'wjwyyjr/wj-vim-settings'                                    " 个人自定义函数、分割线与 Verilog 格式化配置
@@ -228,6 +233,7 @@ if filereadable(expand($HOME . '/.vimrc.custom.plugins'))
 endif
 
 call plug#end()
+endif
 
 " vim-matchup 配置（支持 % 跳转 begin/end、module/endmodule 并高亮匹配块，替代 matchit.vim）
 let g:matchup_matchparen_offscreen = {'method': 'popup'}  " 匹配块超出屏幕时通过浮窗预览首行上下文
@@ -274,8 +280,8 @@ augroup END
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " 主题配色与 Airline 状态栏
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-set background=dark             " 设置深色背景模式
-" set background=light          " 备用：浅色背景模式
+set background=dark                                             " 设置深色背景模式
+" set background=light                                          " 备用：浅色背景模式
 " let g:onedark_termcolors = 256
 " colorscheme onedark
 " colorscheme gruvbox
@@ -286,6 +292,7 @@ set background=dark             " 设置深色背景模式
 let g:everforest_background         = 'medium'                  " Everforest 对比度 (hard / medium / soft)
 let g:everforest_better_performance = 1                         " 开启 Everforest 性能优化（大文件下更流畅）
 colorscheme everforest                                          " 启用 everforest 作为默认配色主题
+highlight default link Method Function                          " 为 NERDTree Git 的 Clean 状态提供缺省前景色
 
 " 仅当前活动窗口显示 cursorline，多窗口分屏时一眼识别焦点位置
 augroup ActiveWinCursorLine
@@ -443,14 +450,14 @@ let g:NERDTreeGitStatusIndicatorMapCustom = {
 " YouCompleteMe (YCM) 语义补全与标签设置
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " let g:ycm_server_python_interpreter                   = '/usr/bin/python2.7'
-let g:ycm_confirm_extra_conf                            = 0  " 加载 .ycm_extra_conf.py 时无需弹窗确认
+let g:ycm_confirm_extra_conf                            = 0    " 加载 .ycm_extra_conf.py 时无需弹窗确认
 let g:ycm_error_symbol                                  = '✗'  " 左侧边栏错误诊断标识符号
 let g:ycm_warning_symbol                                = '✹'  " 左侧边栏警告诊断标识符号
-let g:ycm_seed_identifiers_with_syntax                  = 1  " 将当前语言语法关键字加入补全种子词库
-let g:ycm_complete_in_comments                          = 1  " 允许在注释内部触发补全
-let g:ycm_complete_in_strings                           = 1  " 允许在字符串内部触发补全
-let g:ycm_collect_identifiers_from_comments_and_strings = 1  " 从注释和字符串中收集标识符用于补全
-let g:ycm_collect_identifiers_from_tags_files           = 1  " 结合 ctags 索引文件中的符号参与补全
+let g:ycm_seed_identifiers_with_syntax                  = 1    " 将当前语言语法关键字加入补全种子词库
+let g:ycm_complete_in_comments                          = 1    " 允许在注释内部触发补全
+let g:ycm_complete_in_strings                           = 1    " 允许在字符串内部触发补全
+let g:ycm_collect_identifiers_from_comments_and_strings = 1    " 从注释和字符串中收集标识符用于补全
+let g:ycm_collect_identifiers_from_tags_files           = 1    " 结合 ctags 索引文件中的符号参与补全
 
 " 配置各语言触发语义补全的前置字符规则
 let g:ycm_semantic_triggers                             = {
@@ -467,11 +474,13 @@ let g:ycm_semantic_triggers                             = {
             \   'erlang' : [':'],
             \ }
 
-" YCM 代码导航与修复快捷键（,u 声明 / ,i 定义 / ,o 头文件 / ,ff 自动修复 / F5 诊断列表）
+" YCM 代码导航与修复快捷键（,u 声明 / ,i 定义 / ,o 头文件 / ,jf 自动修复 / ,jD 详细诊断 / F5 诊断列表）
 nnoremap <leader>u  :YcmCompleter GoToDeclaration<CR>
 nnoremap <leader>i  :YcmCompleter GoToDefinition<CR>
 nnoremap <leader>o  :YcmCompleter GoToInclude<CR>
-nnoremap <leader>ff :YcmCompleter FixIt<CR>
+let g:ycm_key_detailed_diagnostics = ''  " 保留 ,d 关闭缓冲区
+nnoremap <leader>jD :YcmShowDetailedDiagnostic<CR>
+nnoremap <leader>jf :YcmCompleter FixIt<CR>
 nmap     <F5>       :YcmDiags<CR>
 
 " 向上级目录递归查找 ctags 生成的符号索引文件
@@ -503,12 +512,12 @@ let g:Lf_HideHelp             = 1                              " 默认隐藏 Le
 " let g:Lf_PreviewResult      = {'Function':0, 'Colorscheme':1}
 
 " 识别项目工程根目录的标记文件或目录（包含 IC 设计常用的 rtl / scr）
-let g:Lf_RootMarkers          = ['.git', '.svn', '.hg', '.project', '.root', 'rtl', 'scr']
+let g:Lf_RootMarkers          = ['filelist.f', '.git', '.svn', '.hg', '.project', '.root', 'rtl', 'scr']
 
 " 忽略版本控制目录及二进制/临时编译产物
 let g:Lf_WildIgnore           = {
-            \ 'dir': ['.svn','.git','.hg','.vscode','.wine','.deepinwine','.oh-my-zsh'],
-            \ 'file': ['*.sw?','~$*','*.bak','*.exe','*.o','*.so','*.py[co]']
+            \ 'dir': ['.svn','.git','.hg','.vscode','.wine','.deepinwine','.oh-my-zsh','simv.daidir','csrc','verdiLog','novasLog','xcelium.d','INCA_libs','DVEfiles','__pycache__'],
+            \ 'file': ['*.sw?','~$*','*.bak','*.exe','*.o','*.so','*.py[co]','*.fsdb','*.vcd','*.vpd','*.wlf','*.shm','*.ddc']
             \}
 
 " 为 Verilog / SystemVerilog 配置 ctags 函数/模块提取规则
@@ -518,7 +527,13 @@ let g:Lf_CtagsFuncOpts        = {
             \ }
 
 " LeaderF 各类资源面板快捷键（菜单/最近打开/函数/全缓冲标签/当前标签/行搜索/窗口）
-noremap <leader>f  :LeaderfSelf<CR>
+nnoremap <silent> <leader>fv :WjFiles rtl<CR>
+nnoremap <silent> <leader>fh :WjFiles header<CR>
+nnoremap <silent> <leader>fs :WjFiles script<CR>
+nnoremap <silent> <leader>fd :WjFiles constraint<CR>
+nnoremap <silent> <leader>fp :WjFiles report<CR>
+nnoremap <silent> <leader>fa :WjFiles all<CR>
+noremap <leader>fF :LeaderfSelf<CR>
 noremap <leader>fm :LeaderfMru<CR>
 noremap <leader>ff :LeaderfFunction<CR>
 noremap <leader>fb :LeaderfBufTagAll<CR>
@@ -595,15 +610,17 @@ nnoremap <silent> <leader>z :MaximizerToggle<CR>
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " ALE 异步语法检查配置（替代同步阻塞的 syntastic）
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" 为 Verilog / SystemVerilog 同时启用 Verilator（综合语义检查）与 Verible LSP（规范Lint与跳转补全）
+" Verilog / SystemVerilog 默认使用 VCS（,ck 手动检查）和 Verible LSP（规范检查与导航），,Cs 查看状态
 let g:ale_linters = {
-\   'verilog': ['verilator', 'verible_ls'],
-\   'systemverilog': ['verilator', 'verible_ls'],
+\   'verilog': ['vcs', 'verible_ls'],
+\   'systemverilog': ['vcs', 'verible_ls'],
 \ }
 
-let g:ale_enabled                         = 0                                            " 默认关闭 ALE（写完代码后按 ,ck 开启并检查，避免编码中途被打扰）
+let g:ale_enabled = get(g:, 'ale_enabled', 0)                                            " 默认关闭 ALE（写完代码后按 ,ck 开启并检查，重载保留开关状态）
 let g:ale_verilog_verilator_options       = '-I/home/wj/IC_Design --lint-only -Wall'     " 默认 Verilator 参数（动态工程由 ftplugin 覆盖）
 let g:ale_verilog_verible_ls_executable   = expand('~/.local/bin/verible-verilog-ls')    " Verible LSP 可执行文件路径
+let g:ale_verilog_verible_ls_options = '--rules_config_search --lsp_enable_hover --rules=-no-trailing-spaces,-always-comb'
+let g:ale_hover_to_floating_preview = 1                                                  " ,jh 在浮窗显示符号类型
 let g:ale_sign_error                      = ''                                          " 左侧错误图标
 let g:ale_sign_warning                    = ''                                          " 左侧警告图标
 let g:airline#extensions#ale#enabled      = 1                                            " 在 Airline 状态栏统计错误/警告数
@@ -662,10 +679,6 @@ let g:WebDevIconsNerdTreeGitPluginForceVAlign = 1   " 配合 git-plugin 强制�
 let g:WebDevIconsTabAirLineAfterGlyphPadding  = ' ' " 状态栏图标右侧留白
 let g:WebDevIconsTabAirLineBeforeGlyphPadding = ' ' " 状态栏图标左侧留白
 
-if exists("g:loaded_webdevicons")
-    call webdevicons#refresh()                  " 刷新 devicons 图标缓存
-endif
-
 " vim-rainbow 彩虹括号配置（需启用插件时生效）
 let g:rainbow_active = 1                        " 默认启用彩虹括号配对着色
 nnoremap <A-1> :RainbowToggle<CR>
@@ -715,16 +728,20 @@ let g:mkdp_auto_close         = 1               " 关闭 Markdown 缓冲区时�
 let g:mkdp_refresh_slow       = 0               " 实时刷新预览（无需等待保存或光标停止）
 let g:mkdp_command_for_global = 0               " 仅在 Markdown 文件中启用预览命令
 
-" Ctrl-M 开关 Markdown 浏览器实时预览
-nmap <silent> <C-M> <Plug>MarkdownPreviewToggle
-imap <silent> <C-M> <Plug>MarkdownPreviewToggle
+" Ctrl-M 与回车共用键码，预览仅绑定在 Markdown 缓冲区
+augroup WjMarkdownPreview
+    autocmd!
+    autocmd FileType markdown nnoremap <buffer> <silent> <leader>mv :MarkdownPreviewToggle<CR>
+augroup END
 
 " vim-easy-replace 快捷替换触发键
 let g:easy_replace_launch_key           = "<leader>r"  " 普通模式下触发替换的快捷键
 let g:easy_replace_launch_in_visual_key = "<leader>r"  " 可视模式下触发替换的快捷键
 
-" largefile.vim 大文件防卡顿保护
-let g:LargeFile = 15                            " 超过 15MB 自动关闭语法高亮与撤销历史（防网表/Log卡死）
+" 使用 wj-vim-settings 的缓冲区局部大文件策略
+let g:loaded_LargeFile = 1
+let g:ycm_disable_for_files_larger_than_kb = 1024
+
 
 " AuthorInfo 作者头信息配置
 let g:vimrc_author = 'Bruce Wang'               " 默认作者姓名
@@ -755,12 +772,6 @@ vnoremap // y/<c-r>"<cr>
 " 按 <leader>ic 插入适配当前语言注释符的 80 字符分割线
 nnoremap <leader>ic :call common_func#InsertDivider()<CR>
 
-" 打开综合库 *.lib 文件时清空文件类型，避免大文件语法解析卡顿
-augroup EDALibSettings
-    autocmd!
-    autocmd BufEnter,BufRead *.lib setlocal ft=
-augroup END
-
 " 上一行是注释时，回车或 o/O 新建行不再自动续写注释符（置于 plug#end() 之后确保最后执行）
 augroup NoAutoComment
     autocmd!
@@ -770,10 +781,8 @@ augroup END
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " vim-which-key 中文分组快捷键提示面板
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" 按下 <leader> (逗号) 停顿 500ms 后弹出中文提示，具体菜单映射见 wj-vim-settings/autoload/which_key_config.vim
-set timeoutlen=500
-nnoremap <silent> <leader> :<c-u>WhichKey ','<CR>
-vnoremap <silent> <leader> :<c-u>WhichKeyVisual ','<CR>
+" 由 wj-vim-settings 统一管理，,s 时同步读取最新菜单
+runtime autoload/which_key_config.vim
 call which_key_config#Setup()
 
 " 加载用户局部自定义配置（用于覆盖本文件默认设置）
