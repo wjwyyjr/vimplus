@@ -400,38 +400,6 @@ let g:NERDTreeShowHidden                     = 0  " 默认不显示以 . 开头�
 let NERDTreeMinimalUI                        = 1  " 使用精简界面（隐藏顶部提示说明行）
 let NERDTreeChDirMode                        = 2  " 更改目录树根目录时同步切换 Vim 工作目录
 
-" 切换文件时自动在已打开的 NERDTree 窗口中定位高亮当前文件
-function! UpdateNERDTree() abort
-    if &buftype !=# '' || !exists('t:NERDTreeBufName') || get(t:, 'treeSyncBusy', 0)
-        return
-    endif
-    let tree = bufwinid(t:NERDTreeBufName)
-    if tree == -1
-        return
-    endif
-    let path = expand('%:p')
-    " 手动移动目录树光标或刷新树后，允许重新定位同一文件
-    let state = [path, getcurpos(tree)[1], getbufvar(t:NERDTreeBufName, 'changedtick')]
-    if empty(path) || getwinvar(tree, 'lastTreeSync', []) ==# state || !filereadable(path)
-        return
-    endif
-    let origin = win_getid()
-    let t:treeSyncBusy = 1
-    try
-        NERDTreeFind
-        call setwinvar(tree, 'lastTreeSync', [path, getcurpos(tree)[1], getbufvar(t:NERDTreeBufName, 'changedtick')])
-    finally
-        call win_gotoid(origin)
-        let t:treeSyncBusy = 0
-    endtry
-endfunction
-
-augroup NERDTreeAutocmds
-    autocmd!
-    autocmd BufEnter * if (winnr("$") == 1 && exists("b:NERDTree") && b:NERDTree.isTabTree()) | q | endif
-    autocmd BufEnter * call UpdateNERDTree()
-augroup END
-
 " nerdtree-git-plugin：目录树中各 Git 状态的对应图标
 let g:NERDTreeGitStatusIndicatorMapCustom = {
             \ "Modified"  : "M",
@@ -728,12 +696,6 @@ let g:mkdp_auto_close         = 1               " 关闭 Markdown 缓冲区时�
 let g:mkdp_refresh_slow       = 0               " 实时刷新预览（无需等待保存或光标停止）
 let g:mkdp_command_for_global = 0               " 仅在 Markdown 文件中启用预览命令
 
-" Ctrl-M 与回车共用键码，预览仅绑定在 Markdown 缓冲区
-augroup WjMarkdownPreview
-    autocmd!
-    autocmd FileType markdown nnoremap <buffer> <silent> <leader>mv :MarkdownPreviewToggle<CR>
-augroup END
-
 " vim-easy-replace 快捷替换触发键
 let g:easy_replace_launch_key           = "<leader>r"  " 普通模式下触发替换的快捷键
 let g:easy_replace_launch_in_visual_key = "<leader>r"  " 可视模式下触发替换的快捷键
@@ -785,20 +747,13 @@ augroup END
 runtime autoload/which_key_config.vim
 call which_key_config#Setup()
 
+" ,s 只刷新个人插件的目录树和 Markdown 配置
+if !has('vim_starting')
+    runtime autoload/wj/reload.vim
+    call wj#reload#Config()
+endif
+
 " 加载用户局部自定义配置（用于覆盖本文件默认设置）
 if filereadable(expand($HOME . '/.vimrc.custom.config'))
     source $HOME/.vimrc.custom.config
 endif
-
-" 等 indentLine 恢复窗口选项后，再隐藏目录树的图标括号和节点分隔符
-function! NERDTreeApplyConceal(winid, timer) abort
-    if getwinvar(a:winid, '&filetype') ==# 'nerdtree'
-        call win_execute(a:winid, 'setlocal conceallevel=3 concealcursor=nvic')
-    endif
-endfunction
-augroup NERDTreeConceal
-    autocmd!
-    autocmd FileType,BufWinEnter,WinEnter * if &l:filetype ==# 'nerdtree' |
-        \ call timer_start(0, function('NERDTreeApplyConceal', [win_getid()])) |
-        \ endif
-augroup END
