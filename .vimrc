@@ -690,11 +690,12 @@ nnoremap <leader>it  :RtlTree<CR>
 " Markdown 预览、快捷替换、大文件保护与作者信息
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " markdown-preview.nvim 预览控制
-let g:mkdp_auto_start         = 1               " 打开 Markdown 文件时自动启动预览服务
-let g:mkdp_auto_open          = 0               " 不自动弹窗打开浏览器（按快捷键手动打开）
-let g:mkdp_auto_close         = 1               " 关闭 Markdown 缓冲区时自动关闭对应浏览器预览页
-let g:mkdp_refresh_slow       = 0               " 实时刷新预览（无需等待保存或光标停止）
-let g:mkdp_command_for_global = 0               " 仅在 Markdown 文件中启用预览命令
+let g:mkdp_auto_start                     = 1  " 首次进入 Markdown 时自动预览
+let g:mkdp_auto_close                     = 0  " 离开缓冲区时保留预览页
+let g:mkdp_combine_preview                = 0  " 不同文件独立预览，同一文件复用已连接的页签
+let g:mkdp_combine_preview_auto_refresh   = 1  " 手动启动模式下也跟随文件切换
+let g:mkdp_refresh_slow                   = 0  " 实时刷新预览
+let g:mkdp_command_for_global             = 0  " 仅在 Markdown 文件中启用预览命令
 
 " vim-easy-replace 快捷替换触发键
 let g:easy_replace_launch_key           = "<leader>r"  " 普通模式下触发替换的快捷键
